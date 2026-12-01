@@ -18,19 +18,16 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK & Keystore
-        run: |
-          mkdir -p "$ANDROID_HOME/cmdline-tools"
-          wget -q https://google.com -O cmdline-tools.zip
-          unzip -q cmdline-tools.zip -d "$ANDROID_HOME/cmdline-tools"
-          mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0" > /dev/null
-          keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Download Godot 4.7.2 & Templates
+      - name: Setup Keystore & Godot 4.7.2
         run: |
-          wget -q https://github.com -O godot.zip
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" > /dev/null
+          mkdir -p ~/.android
+          keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore ~/.android/debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999
+          wget -q https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -O godot.zip
           unzip -q godot.zip
           chmod +x Godot_v4.7.2-stable_linux.x86_64
           mkdir -p ~/.local/share/godot/export_templates/4.7.2.stable
@@ -48,3 +45,4 @@ jobs:
         with:
           name: Shoxruza-Shaxboz-APK
           path: build/android/shoxruza_shaxboz.apk
+          
